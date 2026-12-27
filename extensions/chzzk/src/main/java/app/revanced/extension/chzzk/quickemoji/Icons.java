@@ -22,8 +22,6 @@ final class Icons {
         SETTINGS,
         BOOKMARK,
         BOOKMARK_OFF,
-        PIN,
-        PIN_OFF,
         SQUARE_PLUS,
     }
 
@@ -176,48 +174,6 @@ final class Icons {
                     p2.lineTo(12f, 17f);
                     p2.lineTo(5f, 21f);
                     p2.lineTo(5f, 8.5f);
-                    c.drawPath(p2, paint);
-                    c.drawLine(2.5f, 2.5f, 21.5f, 21.5f, paint);
-                    break;
-                }
-                case PIN: {
-                    // Lucide pin (scaled to 90% centered)
-                    c.scale(0.9f, 0.9f, 12f, 12f);
-                    c.drawLine(12f, 17f, 12f, 22f, paint);
-                    Path p = new Path();
-                    p.moveTo(9f, 10.76f);
-                    p.lineTo(9f, 5f);
-                    p.lineTo(7.5f, 3f);
-                    p.lineTo(16.5f, 3f);
-                    p.lineTo(15f, 5f);
-                    p.lineTo(15f, 10.76f);
-                    p.lineTo(18.2f, 14.2f);
-                    p.quadTo(19f, 15f, 19f, 16f);
-                    p.lineTo(19f, 17f);
-                    p.lineTo(5f, 17f);
-                    p.lineTo(5f, 16f);
-                    p.quadTo(5f, 15f, 5.8f, 14.2f);
-                    p.close();
-                    c.drawPath(p, paint);
-                    break;
-                }
-                case PIN_OFF: {
-                    // Lucide pin-off (scaled to 90% centered, pin with diagonal slash)
-                    c.scale(0.9f, 0.9f, 12f, 12f);
-                    c.drawLine(12f, 17f, 12f, 22f, paint);
-                    Path p1 = new Path();
-                    p1.moveTo(9.2f, 3f);
-                    p1.lineTo(16.5f, 3f);
-                    p1.lineTo(15f, 5f);
-                    p1.lineTo(15f, 10.5f);
-                    c.drawPath(p1, paint);
-                    Path p2 = new Path();
-                    p2.moveTo(16.5f, 17f);
-                    p2.lineTo(5f, 17f);
-                    p2.lineTo(5f, 16f);
-                    p2.quadTo(5f, 15f, 5.8f, 14.2f);
-                    p2.lineTo(9f, 10.76f);
-                    p2.lineTo(9f, 9.2f);
                     c.drawPath(p2, paint);
                     c.drawLine(2.5f, 2.5f, 21.5f, 21.5f, paint);
                     break;

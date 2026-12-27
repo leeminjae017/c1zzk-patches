@@ -158,18 +158,6 @@ val quickEmojiPatch = patch(
             """.trimIndent(),
         )
 
-        KeyboardHideFingerprint.method.addInstructions(
-            0,
-            """
-                invoke-static/range {p0 .. p0}, $EXTENSION_CLASS->shouldSuppressKeyboardHide(Ljava/lang/Object;)Z
-                move-result v0
-                if-eqz v0, :allow
-                return-void
-                :allow
-                nop
-            """.trimIndent(),
-        )
-
         for ((fingerprint, scratch) in listOf(
             // h34 immediately overwrites the unused event register. i34 has four locals.
             ChatEditorActionFingerprint to "p3",

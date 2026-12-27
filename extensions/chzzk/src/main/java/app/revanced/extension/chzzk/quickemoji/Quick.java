@@ -10,7 +10,6 @@ import android.text.*;
 import android.text.style.DynamicDrawableSpan;
 import android.view.*;
 import android.view.inputmethod.BaseInputConnection;
-import android.view.inputmethod.InputMethodManager;
 import android.widget.*;
 import java.io.*;
 import java.lang.ref.WeakReference;
@@ -41,11 +40,8 @@ public final class Quick implements TextWatcher, View.OnAttachStateChangeListene
     static volatile float lastExtraDp = 0f;
     static volatile Quick focusedQuick = null;
     static volatile Object collapsedComposeState = null;
-    static volatile Object kbPinnedComposeState = null;
     static volatile Object bookmarkPainter = null;
     static volatile Object bookmarkOffPainter = null;
-    static volatile Object pinPainter = null;
-    static volatile Object pinOffPainter = null;
     static volatile Object squarePlusPainter = null;
 
     final EditText input;
@@ -67,8 +63,6 @@ public final class Quick implements TextWatcher, View.OnAttachStateChangeListene
     String last;
     String lastUrl;
     boolean editing, collapsed, lastShown;
-    int prevTextLen = 0;
-    long lastSendMs = 0L;
     final Runnable redraw = this::render;
 
     static Object field(Object o, String name) throws Exception {
@@ -119,8 +113,6 @@ public final class Quick implements TextWatcher, View.OnAttachStateChangeListene
     static Object getComposePainter(ClassLoader cl, Icons.Kind kind) throws Exception {
         if (kind == Icons.Kind.BOOKMARK && bookmarkPainter != null) return bookmarkPainter;
         if (kind == Icons.Kind.BOOKMARK_OFF && bookmarkOffPainter != null) return bookmarkOffPainter;
-        if (kind == Icons.Kind.PIN && pinPainter != null) return pinPainter;
-        if (kind == Icons.Kind.PIN_OFF && pinOffPainter != null) return pinOffPainter;
         if (kind == Icons.Kind.SQUARE_PLUS && squarePlusPainter != null) return squarePlusPainter;
         Class<?> bitmapPainterCls = Class.forName("androidx.compose.ui.graphics.painter.BitmapPainter", false, cl);
         Class<?> imageBitmapCls = Class.forName("androidx.compose.ui.graphics.ImageBitmap", false, cl);
@@ -131,8 +123,6 @@ public final class Quick implements TextWatcher, View.OnAttachStateChangeListene
         Object painter = bitmapPainterCls.getConstructor(imageBitmapCls, long.class).newInstance(img, intSize);
         if (kind == Icons.Kind.BOOKMARK) bookmarkPainter = painter;
         else if (kind == Icons.Kind.BOOKMARK_OFF) bookmarkOffPainter = painter;
-        else if (kind == Icons.Kind.PIN) pinPainter = painter;
-        else if (kind == Icons.Kind.PIN_OFF) pinOffPainter = painter;
         else if (kind == Icons.Kind.SQUARE_PLUS) squarePlusPainter = painter;
         return painter;
     }
@@ -167,19 +157,10 @@ public final class Quick implements TextWatcher, View.OnAttachStateChangeListene
                 collapsedComposeState = snapshotKtCls.getMethod("e", Object.class)
                     .invoke(null, Boolean.valueOf(initCollapsed));
             }
-            if (kbPinnedComposeState == null) {
-                boolean initPinned = activeQuick != null && activeQuick.isKeyboardPinned();
-                kbPinnedComposeState = snapshotKtCls.getMethod("e", Object.class)
-                    .invoke(null, Boolean.valueOf(initPinned));
-            }
             boolean isCollapsed = Boolean.TRUE.equals(
                 stateCls.getMethod("getValue").invoke(collapsedComposeState)
             );
-            boolean isKbPinned = Boolean.TRUE.equals(
-                stateCls.getMethod("getValue").invoke(kbPinnedComposeState)
-            );
 
-            Object pinBtnPainter = getComposePainter(cl, isKbPinned ? Icons.Kind.PIN : Icons.Kind.PIN_OFF);
             Object bookmarkBtnPainter = getComposePainter(cl, isCollapsed ? Icons.Kind.BOOKMARK : Icons.Kind.BOOKMARK_OFF);
             java.lang.reflect.Method composeLocalRead = composerCls.getMethod("n", compLocalCls);
             Object themeState = composeLocalRead.invoke(composer, pm8Cls.getField("a").get(null));
@@ -187,23 +168,12 @@ public final class Quick implements TextWatcher, View.OnAttachStateChangeListene
             long mutedColorLong = ((Long) theme.getClass().getMethod("u").invoke(theme)).longValue();
             Object iconColor = colorCls.getConstructor(long.class).newInstance(mutedColorLong);
 
-            // Place PIN/PIN_OFF and BOOKMARK/BOOKMARK_OFF to the left of native emoji button in jc9.a:
+            // Place BOOKMARK/BOOKMARK_OFF to the left of native emoji button in jc9.a:
             // bottom = kc9.k (5dp), size = kc9.j (24dp), no horizontal padding (mask 7 = start/top/end omitted)
             Object baseMod = modifierCompCls.getField("V").get(null);
             Object mod = wd5Cls.getMethod("l", modifierCls, float.class, float.class, float.class, float.class, int.class)
                 .invoke(null, baseMod, 0f, 0f, 0f, 5f, 7);
             mod = sizeKtCls.getMethod("r", modifierCls, float.class).invoke(null, mod, 24f);
-
-            Object onPinToggle = java.lang.reflect.Proxy.newProxyInstance(cl, new Class<?>[]{fn0Cls}, (proxy, m, args) -> {
-                if ("invoke".equals(m.getName())) {
-                    MAIN.post(Quick::toggleKeyboardPin);
-                    return unitInstance;
-                }
-                if ("hashCode".equals(m.getName())) return System.identityHashCode(proxy);
-                if ("equals".equals(m.getName())) return proxy == (args != null && args.length > 0 ? args[0] : null);
-                if ("toString".equals(m.getName())) return "QuickToggleKbPin";
-                return null;
-            });
 
             Object onToggle = java.lang.reflect.Proxy.newProxyInstance(cl, new Class<?>[]{fn0Cls}, (proxy, m, args) -> {
                 if ("invoke".equals(m.getName())) {
@@ -216,23 +186,13 @@ public final class Quick implements TextWatcher, View.OnAttachStateChangeListene
                 return null;
             });
 
-            java.lang.reflect.Method xl8c = xl8Cls.getMethod(
+            xl8Cls.getMethod(
                 "c",
                 painterCls, String.class, colorCls, fn0Cls, modifierCls,
                 boolean.class, boolean.class, padValuesCls, float.class,
                 colorCls, Class.forName("androidx.compose.ui.graphics.Shape", false, cl),
                 alignCls, contentScaleCls, composerCls, int.class, int.class, int.class
-            );
-
-            xl8c.invoke(
-                null,
-                pinBtnPainter, "키보드 고정", iconColor, onPinToggle, mod,
-                Boolean.FALSE, Boolean.TRUE, null, 0f,
-                null, null, null, null,
-                composer, 0x00180008, 0, 8096
-            );
-
-            xl8c.invoke(
+            ).invoke(
                 null,
                 bookmarkBtnPainter, "고정바 접기/펼치기", iconColor, onToggle, mod,
                 Boolean.FALSE, Boolean.TRUE, null, 0f,
@@ -531,42 +491,6 @@ public final class Quick implements TextWatcher, View.OnAttachStateChangeListene
         }
     }
 
-    static void syncKbPinnedState(boolean value) {
-        Object st = kbPinnedComposeState;
-        if (st == null) return;
-        try {
-            st.getClass().getMethod("setValue", Object.class).invoke(st, Boolean.valueOf(value));
-        } catch (Exception ignored) {
-        }
-    }
-
-    static void toggleKeyboardPin() {
-        Quick q = focusedQuick;
-        if (q == null) return;
-        boolean next = !q.isKeyboardPinned();
-        q.prefs.edit().putBoolean("kb_pinned", next).apply();
-        syncKbPinnedState(next);
-        if (next) q.showKeyboard();
-    }
-
-    public static boolean shouldSuppressKeyboardHide(Object v34Obj) {
-        Quick q = focusedQuick;
-        if (q == null || q.model != v34Obj || !q.isKeyboardPinned()) return false;
-        if (hasActiveOverlay() || !q.input.hasWindowFocus()) return false;
-        return (SystemClock.uptimeMillis() - q.lastSendMs) < 600L;
-    }
-
-    boolean isKeyboardPinned() {
-        return prefs.getBoolean("kb_pinned", false);
-    }
-
-    void showKeyboard() {
-        if (!input.isAttachedToWindow() || !input.isShown() || !input.isEnabled() || !input.hasWindowFocus() || hasActiveOverlay()) return;
-        input.requestFocus();
-        InputMethodManager imm = (InputMethodManager) input.getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
-        if (imm != null) imm.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT);
-    }
-
     void openAddDialog() {
         List<String> fromInput = extractInputEmojis();
         if (!fromInput.isEmpty()) {
@@ -635,18 +559,10 @@ public final class Quick implements TextWatcher, View.OnAttachStateChangeListene
 
     public static boolean confirm(View v, int code, KeyEvent event) {
         Quick q = get(v);
-        if (q == null || q.editing || !v.hasFocus()) return false;
-        boolean isSendTrigger = (event != null && event.getAction() == KeyEvent.ACTION_DOWN && event.getKeyCode() == KeyEvent.KEYCODE_ENTER && !event.isShiftPressed())
-            || (event == null && (code == 4 || code == 6 || code == 0));
-        if (!isSendTrigger) return false;
-        if (q.prefs.getBoolean("enter", true) && q.complete(q.input.getSelectionEnd(), false)) {
-            return true;
-        }
-        if (q.isKeyboardPinned()) {
-            q.lastSendMs = SystemClock.uptimeMillis();
-            MAIN.postDelayed(q::showKeyboard, 80L);
-        }
-        return false;
+        if (q == null || q.editing || !v.hasFocus() || !q.prefs.getBoolean("enter", true)) return false;
+        if (event != null && (event.getAction() != KeyEvent.ACTION_DOWN || event.getKeyCode() != KeyEvent.KEYCODE_ENTER || event.isShiftPressed())) return false;
+        if (event == null && code != 4 && code != 6 && code != 0) return false;
+        return q.complete(q.input.getSelectionEnd(), false);
     }
 
     Quick(Object m, EditText e, FrameLayout r) {
@@ -674,10 +590,6 @@ public final class Quick implements TextWatcher, View.OnAttachStateChangeListene
         e.addTextChangedListener(this);
         e.getViewTreeObserver().addOnPreDrawListener(layout);
         e.getViewTreeObserver().addOnWindowFocusChangeListener(winFocus);
-        syncKbPinnedState(isKeyboardPinned());
-        if (isKeyboardPinned()) {
-            MAIN.postDelayed(this::showKeyboard, 350L);
-        }
         render();
     }
 
@@ -1360,7 +1272,6 @@ public final class Quick implements TextWatcher, View.OnAttachStateChangeListene
     boolean space;
 
     public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-        prevTextLen = s == null ? 0 : s.length();
     }
 
     public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -1369,10 +1280,6 @@ public final class Quick implements TextWatcher, View.OnAttachStateChangeListene
 
     public void afterTextChanged(Editable s) {
         if (editing) return;
-        if (prevTextLen > 0 && s.length() == 0 && input.hasFocus() && isKeyboardPinned()) {
-            lastSendMs = SystemClock.uptimeMillis();
-            MAIN.postDelayed(this::showKeyboard, 80L);
-        }
         if (space) {
             space = false;
             int end = input.getSelectionEnd();
