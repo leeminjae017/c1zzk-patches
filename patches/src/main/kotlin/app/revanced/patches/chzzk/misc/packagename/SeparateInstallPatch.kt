@@ -25,7 +25,7 @@ val separateInstallPatch = patch(
             val all = doc.getElementsByTagName("*")
             for (i in 0 until all.length) {
                 val node = all.item(i) as Element
-                if (node.tagName == "application") node.setAttribute("android:label", "치지직 Quick")
+                if (node.tagName == "application") node.setAttribute("android:label", "치지직+")
                 for (attr in listOf(
                     "android:authorities",
                     "android:permission",
