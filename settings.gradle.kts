@@ -1,4 +1,4 @@
-rootProject.name = "chzzk-morphe-patches"
+rootProject.name = "c1zzk-patches"
 
 pluginManagement {
     repositories {

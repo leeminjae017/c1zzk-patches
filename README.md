@@ -1,4 +1,4 @@
-# CHZZK Morphe Patches
+# C1ZZK Patches
 
 Custom Morphe patch bundle for CHZZK (`com.navercorp.game.android.community`, v`3.19.0`).
 
@@ -7,7 +7,7 @@ Custom Morphe patch bundle for CHZZK (`com.navercorp.game.android.community`, v`
 Add this URL in Morphe → Patch sources:
 
 ```
-https://raw.githubusercontent.com/leeminjae017/chzzk-morphe-patches/main/patches-bundle.json
+https://raw.githubusercontent.com/leeminjae017/c1zzk-patches/main/patches-bundle.json
 ```
 
 ## Included Patches

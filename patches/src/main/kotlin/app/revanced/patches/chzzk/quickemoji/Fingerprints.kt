@@ -57,3 +57,9 @@ internal object SubEmojiTrayHeaderFingerprint : Fingerprint(
     name = "invoke",
     parameters = listOf("Ljava/lang/Object;", "Ljava/lang/Object;", "Ljava/lang/Object;"),
 )
+
+internal object KeyboardHideFingerprint : Fingerprint(
+    definingClass = "Lv34;",
+    name = "L",
+    parameters = listOf("Z"),
+)

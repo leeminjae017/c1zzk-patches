@@ -22,10 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -53,10 +53,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           MPP=$(ls patches/build/libs/*.mpp | head -n 1)
-          ASSET="chzzk-patches-${{ steps.ver.outputs.version }}.mpp"
+          ASSET="c1zzk-patches-${{ steps.ver.outputs.version }}.mpp"
           cp "$MPP" "$ASSET"
           gh release create "${{ steps.ver.outputs.tag }}" "$ASSET" \
-            --title "CHZZK Morphe Patches ${{ steps.ver.outputs.tag }}" \
+            --title "C1ZZK Patches ${{ steps.ver.outputs.tag }}" \
             --notes "Auto-built Morphe patch bundle for CHZZK 3.19.0 (${{ steps.ver.outputs.tag }})."
 
       - name: Update patches-bundle.json
@@ -67,8 +67,8 @@ jobs:
           cat > patches-bundle.json <<EOF
           {
             "created_at": "${CREATED_AT}",
-            "description": "CHZZK Morphe Patches ${TAG} (target: CHZZK 3.19.0)",
-            "download_url": "https://github.com/${{ github.repository }}/releases/download/${TAG}/chzzk-patches-${VERSION}.mpp",
+            "description": "C1ZZK Patches ${TAG} (target: CHZZK 3.19.0)",
+            "download_url": "https://github.com/${{ github.repository }}/releases/download/${TAG}/c1zzk-patches-${VERSION}.mpp",
             "signature_download_url": "",
             "version": "${VERSION}"
           }
