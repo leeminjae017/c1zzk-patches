@@ -56,8 +56,8 @@ jobs:
           ASSET="c1zzk-patches-${{ steps.ver.outputs.version }}.mpp"
           cp "$MPP" "$ASSET"
           gh release create "${{ steps.ver.outputs.tag }}" "$ASSET" \
-            --title "C1ZZK Patches ${{ steps.ver.outputs.tag }}" \
-            --notes "Auto-built Morphe patch bundle for CHZZK 3.19.0 (${{ steps.ver.outputs.tag }})."
+            --title "c1zzk-patches ${{ steps.ver.outputs.tag }}" \
+            --notes "Bundle ${{ steps.ver.outputs.tag }}"
 
       - name: Update patches-bundle.json
         run: |
@@ -67,7 +67,7 @@ jobs:
           cat > patches-bundle.json <<EOF
           {
             "created_at": "${CREATED_AT}",
-            "description": "C1ZZK Patches ${TAG} (target: CHZZK 3.19.0)",
+            "description": "c1zzk-patches ${TAG}",
             "download_url": "https://github.com/${{ github.repository }}/releases/download/${TAG}/c1zzk-patches-${VERSION}.mpp",
             "signature_download_url": "",
             "version": "${VERSION}"

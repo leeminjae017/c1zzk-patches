@@ -1,9 +1,9 @@
-group = "app.chzzk"
+group = "app.c1zzk"
 
 patches {
     about {
-        name = "C1ZZK Patches"
-        description = "Custom Morphe patches for CHZZK (3.19.0)"
+        name = "c1zzk-patches"
+        description = "Personal Morphe patch bundle"
         source = "https://github.com/leeminjae017/c1zzk-patches"
         author = "leeminjae017"
         contact = "na"
