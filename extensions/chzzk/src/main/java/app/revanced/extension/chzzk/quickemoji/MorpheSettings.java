@@ -233,11 +233,10 @@ public final class MorpheSettings {
         LinearLayout root = new LinearLayout(context);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(COLOR_BG);
-        root.setPadding(0, statusBarHeightFallback(context), 0, 0);
         root.setOnApplyWindowInsetsListener((v, insets) -> {
             int top = insets.getSystemWindowInsetTop();
             int bottom = insets.getSystemWindowInsetBottom();
-            v.setPadding(0, top > 0 ? top : statusBarHeightFallback(context), 0, bottom);
+            v.setPadding(0, top, 0, bottom);
             return insets.consumeSystemWindowInsets();
         });
 
